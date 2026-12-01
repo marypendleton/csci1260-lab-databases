@@ -63,9 +63,16 @@ public class LostAndFoundDb
     }
 
     // TODO Exercise 1: delete the item with this id. Return true when a row was deleted.
+    // Deletes an item by its ID and returns whether it was deleted.
     public bool Claim(int id)
     {
-        throw new NotImplementedException("TODO Exercise 1: Claim");
+        using SqliteConnection connection = Open();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = "DELETE FROM items WHERE id = @id";
+        command.Parameters.AddWithValue("@id", id);
+
+        int rowsDeleted = command.ExecuteNonQuery();
+        return rowsDeleted == 1;
     }
 
     // ---------------------------------------------------------------
