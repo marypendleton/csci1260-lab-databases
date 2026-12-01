@@ -36,7 +36,7 @@ public partial class MainWindow : Window
     private void ShowItems()
     {
         ItemsList.Items.Clear();
-        foreach (FoundItem item in db.All())
+        foreach (FoundItem item in db.Search(SearchBox.Text ?? ""))
         {
             ItemsList.Items.Add(item);
         }
@@ -83,9 +83,10 @@ public partial class MainWindow : Window
     }
 
     // TODO Exercise 3: show only the items that match the search box.
+    // Refreshes the list when the search text changes.
     private void SearchBox_TextChanged(object? sender, TextChangedEventArgs e)
     {
-        throw new NotImplementedException("TODO Exercise 3: SearchBox_TextChanged");
+        ShowItems();
     }
 }
 
