@@ -20,22 +20,46 @@ public class LostAndFoundDb
     // Part A: save it
     // ---------------------------------------------------------------
 
-    // TODO Part A (demo): open a new connection to connectionString and return it.
+    // Opens a new connection to the database.
     private SqliteConnection Open()
     {
-        throw new NotImplementedException("TODO Part A: Open");
+        SqliteConnection connection = new SqliteConnection(connectionString);
+        connection.Open();
+        return connection;
     }
 
-    // TODO Part A (demo): create the items table if the file does not have it yet.
+    // Creates the items table if it does not already exist.
     public void CreateTable()
     {
-        throw new NotImplementedException("TODO Part A: CreateTable");
+        using SqliteConnection connection = Open();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = """
+            CREATE TABLE IF NOT EXISTS items (
+                id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                description TEXT NOT NULL,
+                location    TEXT NOT NULL
+            )
+            """;
+        command.ExecuteNonQuery();
     }
 
-    // TODO Part A (demo): save a new item and return it with the id the database assigned.
+    // Saves a new item and returns it with its assigned ID.
     public FoundItem Add(string description, string location)
     {
-        throw new NotImplementedException("TODO Part A: Add");
+        FoundItem draft = new FoundItem(0, description, location);
+
+        using SqliteConnection connection = Open();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = """
+            INSERT INTO items (description, location)
+            VALUES (@description, @location)
+            RETURNING id
+            """;
+        command.Parameters.AddWithValue("@description", draft.Description);
+        command.Parameters.AddWithValue("@location", draft.Location);
+
+        int id = Convert.ToInt32(command.ExecuteScalar());
+        return new FoundItem(id, draft.Description, draft.Location);
     }
 
     // TODO Exercise 1: delete the item with this id. Return true when a row was deleted.
