@@ -116,8 +116,19 @@ public class LostAndFoundDb
     }
 
     // TODO Exercise 2: return items whose description or location contains the word, oldest first.
+
+    // Returns items whose description or location contains the search word.
     public List<FoundItem> Search(string word)
     {
-        throw new NotImplementedException("TODO Exercise 2: Search");
+        using SqliteConnection connection = Open();
+        using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT id, description, location FROM items
+            WHERE description LIKE @pattern OR location LIKE @pattern
+            ORDER BY id
+            """;
+        command.Parameters.AddWithValue("@pattern", "%" + word.Trim() + "%");
+        return ReadItems(command);
     }
 }
+
